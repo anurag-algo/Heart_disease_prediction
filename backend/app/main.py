@@ -1,38 +1,61 @@
-from fastapi import FastAPI, HTTPException, status
 
-app=FastAPI(
+from fastapi import FastAPI, HTTPException
+
+from app.schemas import PatientInput
+from app.model import predict_heart_disease
+
+
+app = FastAPI(
     title="Heart Disease Prediction API",
-    description="ML-bassed heart disease prediction service",
+    description="KNN-based educational prediction application",
     version="1.0.0"
 )
 
+
 @app.get("/")
 def home():
+
     return {
-        "success":True,
-        "message":"Welcome to Heart Disease Prediction API"
+        "success": True,
+        "message": "Heart Disease Prediction API is running"
     }
 
-@app.get("/api.v1/health")
+
+@app.get("/api/v1/health")
 def health_check():
+
     return {
-        "success":True,
-        "status":"healthy"
+        "success": True,
+        "status": "healthy"
     }
 
 
-@app.get("/api/v1/model-info")
-def model_info():
-    return {
-        "success":True,
-        "model_name":"Logistic Regression Classifier",
-        "dataset":"Kaggle Heart Disease Dataset",
-        "accuracy":"~ 87%"
-    }
+@app.post("/api/v1/predict")
+def predict(patient: PatientInput):
 
-@app.get("api/v1/test-error")
-def test_error():
-    raise HTTPException(
-        status_code=status.HTTP_404_NOT_FOUND,
-        detail="This is a test error"
-    )
+    try:
+
+        prediction = predict_heart_disease(patient)
+
+        return {
+            "success": True,
+            "prediction": prediction,
+            "message": (
+                "Model returned class 1"
+                if prediction == 1
+                else "Model returned class 0"
+            ),
+            "disclaimer": (
+                "Educational ML output only. "
+                "Not a medical diagnosis."
+            )
+        }
+
+    except Exception as error:
+
+        print("Prediction error:", error)
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to generate prediction"
+        )
