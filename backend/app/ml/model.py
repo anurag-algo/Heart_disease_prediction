@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 # Resolve model directory
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parents[2]
 
 MODEL_DIR = BASE_DIR / "models"
 

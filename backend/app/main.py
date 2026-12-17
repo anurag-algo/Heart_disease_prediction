@@ -1,14 +1,44 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
-from fastapi import FastAPI, HTTPException
-
-from app.schemas import PatientInput
-from app.model import predict_heart_disease
+from app.routes import prediction
 
 
 app = FastAPI(
     title="Heart Disease Prediction API",
     description="KNN-based educational prediction application",
     version="1.0.0"
+)
+
+
+# CORS configuration
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+# Request logging middleware
+@app.middleware("http")
+async def log_requests(request, call_next):
+
+    print(f"{request.method} {request.url.path}")
+
+    response = await call_next(request)
+
+    print(f"Response status: {response.status_code}")
+
+    return response
+
+
+# Register prediction routes
+app.include_router(
+    prediction.router,
+    prefix="/api/v1",
+    tags=["Prediction"]
 )
 
 
@@ -19,43 +49,3 @@ def home():
         "success": True,
         "message": "Heart Disease Prediction API is running"
     }
-
-
-@app.get("/api/v1/health")
-def health_check():
-
-    return {
-        "success": True,
-        "status": "healthy"
-    }
-
-
-@app.post("/api/v1/predict")
-def predict(patient: PatientInput):
-
-    try:
-
-        prediction = predict_heart_disease(patient)
-
-        return {
-            "success": True,
-            "prediction": prediction,
-            "message": (
-                "Model returned class 1"
-                if prediction == 1
-                else "Model returned class 0"
-            ),
-            "disclaimer": (
-                "Educational ML output only. "
-                "Not a medical diagnosis."
-            )
-        }
-
-    except Exception as error:
-
-        print("Prediction error:", error)
-
-        raise HTTPException(
-            status_code=500,
-            detail="Unable to generate prediction"
-        )
