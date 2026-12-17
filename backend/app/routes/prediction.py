@@ -6,6 +6,13 @@ from app.services.prediction_service import generate_prediction
 
 router = APIRouter()
 
+@router.get("/health")
+def health_check():
+    return {
+        "success": True,
+        "status": "healthy"
+    }
+
 
 @router.post("/predict")
 def predict(patient: PatientInput):
