@@ -15,7 +15,7 @@ pip install --no-cache-dir -r requirements.txt
 COPY app/ ./app/
 
 # 6. Copy trained ML model artifacts
-COPY model/ ./models/
+COPY models/ ./models/
 
 # 7. Expose the port FastAPI will run on
 EXPOSE 8000
